@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GarageDelivery — logo files</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
+<style>
+  :root { --black:#15191C; --orange:#FF6A1A; --ink:#C2410C; --paper:#F6F4EF; }
+  body { margin:0; background:var(--paper); color:var(--black);
+         font-family:Barlow,system-ui,sans-serif; line-height:1.5; }
+  main { max-width:900px; margin:0 auto; padding:48px 24px 80px; }
+  h1 { font-size:34px; font-weight:800; margin:0 0 4px; letter-spacing:-.02em; }
+  h2 { font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:#6B6257;
+       margin:44px 0 14px; border-top:1px solid #E2DCD2; padding-top:14px; }
+  p  { max-width:62ch; }
+  .panel { background:#fff; border:1px solid #E2DCD2; border-radius:10px; padding:28px; }
+  .panel.dark { background:var(--black); border-color:var(--black); }
+  .row { display:flex; flex-wrap:wrap; gap:28px; align-items:center; }
+  .cell { text-align:center; }
+  .cell small { display:block; margin-top:8px; color:#6B6257; font-size:12px; }
+  .dark .cell small { color:#9A9389; }
+  .sw { display:flex; gap:10px; flex-wrap:wrap; }
+  .sw div { width:92px; }
+  .chip { height:56px; border-radius:7px; border:1px solid #E2DCD2; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#fff; border:1px solid #E2DCD2; border-radius:8px; padding:16px;
+        overflow-x:auto; line-height:1.55; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:8px 12px 8px 0; border-bottom:1px solid #E2DCD2; vertical-align:top; }
+  th { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#6B6257; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GarageDelivery</h1>
+  <p>Every logo file, drawn once. The wordmark is outlined — no font needs to be
+     installed for these to render anywhere.</p>
+
+  <h2>Primary lockup</h2>
+  <div class="panel"><img src="logo.svg" alt="GarageDelivery" height="56"></div>
+
+  <h2>On dark</h2>
+  <div class="panel dark"><img src="logo-light.svg" alt="GarageDelivery" height="56"></div>
+
+  <h2>Stacked</h2>
+  <div class="panel"><img src="logo-stacked.svg" alt="GarageDelivery" height="100"></div>
+
+  <h2>Mark, at the sizes it has to survive</h2>
+  <div class="panel">
+    <div class="row">
+      <div class="cell"><img src="mark.svg" width="96" height="96" alt=""><small>96</small></div>
+      <div class="cell"><img src="mark.svg" width="48" height="48" alt=""><small>48</small></div>
+      <div class="cell"><img src="mark.svg" width="32" height="32" alt=""><small>32</small></div>
+      <div class="cell"><img src="favicon.svg" width="32" height="32" alt=""><small>32 favicon</small></div>
+      <div class="cell"><img src="favicon.svg" width="16" height="16" alt=""><small>16 favicon</small></div>
+      <div class="cell"><img src="mark-orange.svg" width="48" height="48" alt=""><small>orange</small></div>
+    </div>
+  </div>
+
+  <h2>Colour</h2>
+  <div class="sw">
+    <div><div class="chip" style="background:#15191C"></div><small>Shop Black<br><code>#15191C</code></small></div>
+    <div><div class="chip" style="background:#FF6A1A"></div><small>Signal Orange<br><code>#FF6A1A</code></small></div>
+    <div><div class="chip" style="background:#C2410C"></div><small>Ink Orange<br><code>#C2410C</code></small></div>
+    <div><div class="chip" style="background:#F6F4EF"></div><small>Paper<br><code>#F6F4EF</code></small></div>
+  </div>
+  <p><strong>Signal Orange is not a text colour.</strong> On paper it only reaches 2.6:1.
+     Use Ink Orange <code>#C2410C</code> for orange words, Signal Orange for the slats,
+     buttons, and anything larger than 24&nbsp;px.</p>
+
+  <h2>Which file goes where</h2>
+  <table>
+    <tr><th>File</th><th>Use it for</th></tr>
+    <tr><td><code>logo.svg</code></td><td>Site header, invoices, anything on a light background.</td></tr>
+    <tr><td><code>logo-light.svg</code></td><td>Dark headers, the footer, van decals.</td></tr>
+    <tr><td><code>logo-stacked.svg</code></td><td>Square spaces — shop sign, business card, social avatar.</td></tr>
+    <tr><td><code>mark.svg</code></td><td>The badge alone: app icon, loading screen, watermark.</td></tr>
+    <tr><td><code>mark-plain.svg</code></td><td>No badge; the outline takes the surrounding text colour.</td></tr>
+    <tr><td><code>favicon.svg</code> / <code>favicon.ico</code></td><td>Browser tab. The .ico holds 32 and 16&nbsp;px for old browsers.</td></tr>
+    <tr><td><code>png/</code></td><td>Anywhere SVG won't go — email signatures, print shops, Facebook.</td></tr>
+  </table>
+
+  <h2>Dropping it into the site</h2>
+  <pre>&lt;!-- in &lt;head&gt; --&gt;
+&lt;link rel="icon" href="/brand/favicon.svg"&gt;
+&lt;link rel="icon" href="/brand/favicon.ico" sizes="32x32"&gt;
+&lt;link rel="apple-touch-icon" href="/brand/png/apple-touch-icon.png"&gt;
+
+&lt;!-- in the header --&gt;
+&lt;a href="/"&gt;&lt;img src="/brand/logo.svg" alt="GarageDelivery" height="36"&gt;&lt;/a&gt;</pre>
+  <p>Set <code>height</code> only and let the width follow, so the lockup never squashes.
+     Keep clear space around it equal to the height of the badge.</p>
+</main>
+</body>
+</html>

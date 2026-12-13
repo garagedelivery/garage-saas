@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="GarageDelivery">
+  <title>GarageDelivery</title>
+  <rect width="64" height="64" rx="14" fill="#FF6A1A"/>
+  <path d="M11 29 L32 19 L53 29 L53 51 L11 51 Z" fill="none" stroke="#15191C" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M17.5 36 H46.5 M17.5 43 H46.5" stroke="#15191C" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

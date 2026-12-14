@@ -24,8 +24,10 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
+  // /setup must work before anyone can sign in -- that is when you need it.
   const open = path.startsWith('/e/') || path.startsWith('/login')
-            || path.startsWith('/auth') || path === '/';
+            || path.startsWith('/auth') || path.startsWith('/setup')
+            || path === '/';
 
   if (!user && !open) {
     const url = request.nextUrl.clone();

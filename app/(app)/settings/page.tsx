@@ -12,6 +12,13 @@ export default async function Settings({
   const { count: lookups } = await sb.from('labor_lookups')
     .select('id', { count: 'exact', head: true });
 
+  async function seed() {
+    'use server';
+    const sbw = await db();
+    const { data, error } = await sbw.rpc('seed_demo_data');
+    redirect(`/settings?saved=${encodeURIComponent(error ? error.message : String(data))}`);
+  }
+
   async function save(form: FormData) {
     'use server';
     const s = (await currentShop())!;
@@ -36,7 +43,8 @@ export default async function Settings({
   return (
     <>
       <h1>Settings</h1>
-      {q.saved && <p className="note small">Saved.</p>}
+      {q.saved && <p className="note small">
+        {q.saved === '1' ? 'Saved.' : q.saved}</p>}
       {q.error && <p className="err small">{q.error}</p>}
 
       <form action={save} className="card">
@@ -87,6 +95,18 @@ export default async function Settings({
         <p className="muted small" style={{ marginBottom: 0 }}>
           Card payments are not wired up yet — billing is the next piece to build.
         </p>
+      </div>
+
+      <div className="card">
+        <h2>Sample data</h2>
+        <p className="muted small" style={{ marginTop: -4 }}>
+          Three customers, four vehicles and two repair orders, so the screens
+          have something in them while you look around. It does nothing if this
+          shop already has customers, and you can delete the records afterwards.
+        </p>
+        <form action={seed}>
+          <button className="quiet">Load sample data</button>
+        </form>
       </div>
     </>
   );

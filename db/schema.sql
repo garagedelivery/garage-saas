@@ -542,3 +542,120 @@ drop policy if exists vin_cache_read on vin_cache;
 create policy vin_cache_read on vin_cache for select
   using (auth.uid() is not null);
 -- Written only by the server, with the service key.
+
+-- ============================================================ sample data
+--
+-- Run from the app (Settings -> Load sample data) once you have signed in
+-- and named your shop. Gives you three customers, four vehicles and two
+-- repair orders at different stages, so the screens have something in them
+-- while you look around. Safe to run twice: it does nothing the second time.
+
+create or replace function seed_demo_data()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  s_id   uuid;
+  c1 uuid; c2 uuid; c3 uuid;
+  v1 uuid; v2 uuid; v3 uuid; v4 uuid;
+  r1 uuid; r2 uuid;
+  j1 uuid; j2 uuid; j3 uuid;
+  rate integer;
+  tax  numeric;
+begin
+  select shop_id into s_id from shop_users where user_id = auth.uid() limit 1;
+  if s_id is null then
+    raise exception 'make a shop first' using errcode = '42501';
+  end if;
+  if exists (select 1 from customers where shop_id = s_id) then
+    return 'Sample data skipped — this shop already has customers.';
+  end if;
+
+  select labor_rate_cents, tax_rate into rate, tax from shops where id = s_id;
+
+  insert into customers (shop_id, name, phone, email) values
+    (s_id, 'Dana Whitfield', '416-555-0148', 'dana.w@example.com') returning id into c1;
+  insert into customers (shop_id, name, phone) values
+    (s_id, 'Marcus Bell', '647-555-0233') returning id into c2;
+  insert into customers (shop_id, name, phone, email) values
+    (s_id, 'Priya Raman', '905-555-0771', 'p.raman@example.com') returning id into c3;
+
+  insert into vehicles (shop_id, customer_id, year, make, model, engine, plate, vin, mileage)
+  values (s_id, c1, 2017, 'Honda', 'CR-V', '1.5L 4cyl', 'BKJW 410',
+          '2HKRW2H83HH100412', 142880) returning id into v1;
+  insert into vehicles (shop_id, customer_id, year, make, model, engine, plate, vin, mileage)
+  values (s_id, c2, 2019, 'Ford', 'F-150', '5.0L 8cyl', 'CPRT 882',
+          '1FTEW1E51KF100233', 98400) returning id into v2;
+  insert into vehicles (shop_id, customer_id, year, make, model, engine, plate, vin, mileage)
+  values (s_id, c3, 2014, 'Honda', 'Civic', '1.8L 4cyl', 'AYLM 019',
+          '2HGFB2F54EH500119', 211350) returning id into v3;
+  insert into vehicles (shop_id, customer_id, year, make, model, engine, plate, mileage)
+  values (s_id, c1, 2009, 'Toyota', 'Matrix', '1.8L 4cyl', 'EJRW 226', 304120)
+  returning id into v4;
+
+  -- An estimate still being written
+  insert into repair_orders (shop_id, customer_id, vehicle_id, complaint,
+                             mileage_in, labor_rate_cents, tax_rate)
+  values (s_id, c1, v1,
+          'Grinding from the front when braking, worse first thing in the morning. '
+          || 'Also the A/C smells funny.', 142880, rate, tax)
+  returning id into r1;
+
+  insert into ro_jobs (shop_id, ro_id, title, detail, sort)
+  values (s_id, r1, 'Front brake pads and rotors',
+          'Pads at 2mm, rotors scored past spec', 0) returning id into j1;
+  insert into ro_labor (shop_id, job_id, description, hours, rate_cents)
+  values (s_id, j1, 'Front brake pads and rotors', 1.8, rate);
+  insert into ro_parts (shop_id, job_id, description, part_number, qty, cost_cents, price_cents)
+  values (s_id, j1, 'Front pad set', 'BP-4471', 1, 6400, 8900),
+         (s_id, j1, 'Front rotors',  'RT-2210', 2, 5300, 7400);
+
+  insert into ro_jobs (shop_id, ro_id, title, detail, sort)
+  values (s_id, r1, 'Cabin air filter', 'Visibly dirty, likely the A/C smell', 1)
+  returning id into j2;
+  insert into ro_labor (shop_id, job_id, description, hours, rate_cents)
+  values (s_id, j2, 'Cabin air filter', 0.3, rate);
+  insert into ro_parts (shop_id, job_id, description, part_number, qty, cost_cents, price_cents)
+  values (s_id, j2, 'Cabin filter', 'CF-1180', 1, 2100, 3200);
+
+  -- A job with no labour yet, so the labour guide has something to chew on
+  insert into ro_jobs (shop_id, ro_id, title, detail, sort)
+  values (s_id, r1, 'Rear brake caliper seized',
+          'Found during the road test, not on the original complaint', 2)
+  returning id into j3;
+  insert into ro_parts (shop_id, job_id, description, part_number, qty, cost_cents, price_cents)
+  values (s_id, j3, 'Rear caliper, driver side', 'CL-9033', 1, 15400, 21500);
+
+  -- One already approved, so the list is not all one colour
+  insert into repair_orders (shop_id, customer_id, vehicle_id, complaint, mileage_in,
+                             labor_rate_cents, tax_rate, status, sent_at,
+                             approved_at, approved_name)
+  values (s_id, c2, v2, 'Oil change and a look at the rear suspension noise.',
+          98400, rate, tax, 'approved', now() - interval '2 days',
+          now() - interval '2 days', 'Marcus Bell')
+  returning id into r2;
+
+  insert into ro_jobs (shop_id, ro_id, title, sort, state)
+  values (s_id, r2, 'Oil and filter service', 0, 'approved') returning id into j1;
+  insert into ro_labor (shop_id, job_id, description, hours, rate_cents)
+  values (s_id, j1, 'Oil and filter service', 0.5, rate);
+  insert into ro_parts (shop_id, job_id, description, part_number, qty, cost_cents, price_cents)
+  values (s_id, j1, 'Full synthetic 5W-30, 6L', 'OIL-530', 1, 4200, 6900),
+         (s_id, j1, 'Oil filter', 'FL-910S', 1, 900, 1800);
+
+  insert into ro_jobs (shop_id, ro_id, title, detail, sort, state)
+  values (s_id, r2, 'Rear sway bar links', 'Both sides knocking over bumps', 1, 'approved')
+  returning id into j2;
+  insert into ro_labor (shop_id, job_id, description, hours, rate_cents)
+  values (s_id, j2, 'Rear sway bar links', 1.1, rate);
+  insert into ro_parts (shop_id, job_id, description, part_number, qty, cost_cents, price_cents)
+  values (s_id, j2, 'Sway bar link', 'SL-4420', 2, 2600, 4200);
+
+  return 'Sample data loaded — 3 customers, 4 vehicles, 2 repair orders.';
+end;
+$$;
+
+revoke all on function seed_demo_data() from public;
+grant execute on function seed_demo_data() to authenticated;

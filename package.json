@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:vin": "tsc lib/vin.ts --target es2022 --module esnext --typeRoots /dev/null --outDir .vin-build && node test/vin.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.68.0",

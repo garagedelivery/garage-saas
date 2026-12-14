@@ -517,3 +517,28 @@ $$;
 
 revoke all on function create_shop(text, text) from public;
 grant execute on function create_shop(text, text) to authenticated;
+
+-- ============================================================ VIN lookups
+--
+-- A VIN's facts never change, so one lookup serves every shop forever.
+-- Year, make and validity are worked out from the VIN itself in lib/vin.ts
+-- and never need this table; model, engine and trim come from the free
+-- NHTSA vPIC service and land here.
+
+create table if not exists vin_cache (
+  vin        text primary key,
+  year       integer,
+  make       text,
+  model      text,
+  engine     text,
+  trim       text,
+  body       text,
+  created_at timestamptz not null default now()
+);
+
+alter table vin_cache enable row level security;
+
+drop policy if exists vin_cache_read on vin_cache;
+create policy vin_cache_read on vin_cache for select
+  using (auth.uid() is not null);
+-- Written only by the server, with the service key.

@@ -1,0 +1,88 @@
+:root {
+  --black:#15191C; --orange:#FF6A1A; --ink:#C2410C; --paper:#F6F4EF;
+  --line:#E2DCD2; --mute:#6B6257; --white:#fff; --ok:#15803D; --bad:#B91C1C;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background: var(--paper); color: var(--black);
+  font-family: Barlow, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 1.5;
+}
+a { color: var(--ink); }
+h1 { font-size: 26px; font-weight: 800; letter-spacing:-.02em; margin:0 0 4px; }
+h2 { font-size: 18px; font-weight: 700; margin: 0 0 10px; }
+.muted { color: var(--mute); }
+.small { font-size: 13px; }
+.row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.between { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.stack { display:flex; flex-direction:column; gap:16px; }
+
+/* shell */
+.shell { display:flex; flex-wrap:wrap; min-height:100vh; align-items:flex-start; }
+nav.side {
+  flex: 1 1 200px; max-width: 230px; background: var(--black); color: var(--paper);
+  padding: 18px 14px; display:flex; flex-direction:column; gap:4px; min-height:100vh;
+}
+nav.side a {
+  color:#C9C3BA; text-decoration:none; padding:9px 11px; border-radius:7px;
+  font-weight:600; display:block; min-height:40px;
+}
+nav.side a:hover { background:#23282C; color:var(--paper); }
+nav.side a[aria-current="page"] { background:var(--orange); color:var(--black); }
+main { flex: 999 1 560px; min-width:0; padding: 26px 28px 80px; }
+
+/* cards + tables */
+.card { background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px; }
+.card + .card { margin-top:14px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th { text-align:left; font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+     color:var(--mute); padding:0 10px 7px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+td { padding:9px 10px 9px 0; border-bottom:1px solid #F0ECE5; vertical-align:top; }
+td.num, th.num { text-align:right; padding-right:0; font-variant-numeric:tabular-nums; }
+tr:last-child td { border-bottom:0; }
+
+/* forms */
+label { display:block; font-size:12px; font-weight:700; letter-spacing:.05em;
+        text-transform:uppercase; color:var(--mute); margin-bottom:4px; }
+input, select, textarea {
+  font: inherit; width:100%; padding:9px 11px; min-height:42px;
+  border:1px solid var(--line); border-radius:7px; background:var(--white); color:inherit;
+}
+input:focus, select:focus, textarea:focus { outline:2px solid var(--orange); outline-offset:1px; }
+.field { margin-bottom:12px; }
+.fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0 14px; }
+
+button, .btn {
+  font:inherit; font-weight:700; cursor:pointer; min-height:42px;
+  padding:9px 16px; border-radius:7px; border:1px solid var(--black);
+  background:var(--black); color:var(--paper); text-decoration:none;
+  display:inline-flex; align-items:center; gap:7px; justify-content:center;
+}
+button:hover, .btn:hover { background:#23282C; }
+.btn-accent { background:var(--orange); border-color:var(--orange); color:var(--black); }
+.btn-accent:hover { background:#E85F15; }
+.btn-quiet { background:transparent; color:var(--black); border-color:var(--line); }
+.btn-quiet:hover { background:#EFEAE2; }
+.btn-sm { min-height:34px; padding:5px 11px; font-size:13px; }
+
+/* status */
+.tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.07em;
+       text-transform:uppercase; padding:3px 8px; border-radius:20px;
+       background:#EFEAE2; color:#45403A; white-space:nowrap; }
+.tag.sent      { background:#FDE8D7; color:#8A3A05; }
+.tag.approved  { background:#DCF5E3; color:#14532D; }
+.tag.in_progress { background:#DDEBFB; color:#14407A; }
+.tag.invoiced, .tag.paid { background:var(--black); color:var(--paper); }
+.err { background:#FDE7E7; border:1px solid #F3C3C3; color:#7F1D1D;
+       padding:10px 12px; border-radius:7px; }
+.note { background:#FFF6EE; border:1px solid #F6D9BF; padding:10px 12px; border-radius:7px; }
+
+@media print {
+  nav.side, .no-print { display:none !important; }
+  body { background:#fff; font-size:12pt; }
+  main { padding:0; }
+  .card { border:0; padding:0; }
+}
